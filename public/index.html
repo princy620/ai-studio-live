@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adhikar — RTI Filing Assistant</title>
+<meta name="description" content="Converts a plain-language question into a print-ready Right to Information (RTI) application stating the statutory 30-day reply deadline.">
+<meta property="og:title" content="Adhikar — RTI Filing Assistant">
+<meta property="og:description" content="Converts a plain-language question into a print-ready Right to Information (RTI) application stating the statutory 30-day reply deadline.">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1b1f23;--muted:#57606a;--border:#d0d7de;--accent:#0f4c81}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans Telugu','Nirmala UI','Gautami','Kohinoor Telugu',sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px 16px;line-height:1.5}
+html[lang="te"] body{line-height:1.68}
+.wrap{max-width:680px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-logo{width:38px;height:38px;border-radius:9px;flex-shrink:0;display:block}
+h1{margin:0 0 2px 0;font-size:25px;letter-spacing:-.3px;line-height:1.2}
+.sub{color:var(--muted);font-size:13.5px;margin:0}
+.lang-toggle{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--bg)}
+.lang-toggle button{margin:0;padding:5px 10px;font-size:12px;font-weight:700;border-radius:0;background:transparent;color:var(--muted);border:none;cursor:pointer;line-height:1.25}
+.lang-toggle button+button{border-left:1px solid var(--border)}
+.lang-toggle button.active{background:var(--accent);color:#fff}
+.lang-toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+textarea,input{width:100%;font-family:inherit;font-size:14.5px;padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);line-height:1.55}
+textarea{height:92px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.full{grid-column:1/-1}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px;line-height:1.45}
+.field .req{color:#cf222e}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px 0;align-items:center}
+.chips-label{font-size:12px;color:var(--muted);margin-right:2px}
+.chip{margin:0;padding:5px 10px;font-size:12px;font-weight:500;background:#eef3f8;color:var(--accent);border:1px solid #c9d8e8;border-radius:6px;cursor:pointer;line-height:1.45}
+.chip:hover{background:#dfeaf5;border-color:#a8c1db}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.privacy-note{margin:8px 0 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.lang-note{margin:6px 0 0 0;padding:7px 10px;border-radius:6px;background:#f0f5fa;border:1px solid #d4e2f0;font-size:12px;color:#274463;line-height:1.55}
+@media (max-width:600px){.grid{grid-template-columns:1fr}.card-head{flex-direction:column;gap:8px}}
+button{font-family:inherit;font-size:15px;font-weight:600;padding:10px 18px;margin-top:12px;border:none;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer;line-height:1.4}
+button:disabled{opacity:.65;cursor:not-allowed}
+.btn-sec{background:#24292f}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.banner{display:none;margin-top:16px;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.55}
+.banner.warn{background:#fff8c5;border:1px solid #d4a72c;color:#4d3800}
+.banner.err{background:#ffebe9;border:1px solid #cf222e;color:#82071e}
+.urg-badge{display:none;margin-top:10px;padding:10px 12px;border-radius:6px;background:#ffebe9;border:1px solid #cf222e;color:#82071e;font-size:14px;font-weight:600;line-height:1.55}
+#out{display:none;margin-top:24px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:32px;font-family:Georgia,'Noto Serif Telugu','Noto Sans Telugu','Nirmala UI','Gautami',serif;box-shadow:0 2px 10px rgba(0,0,0,.04);line-height:1.7}
+html[lang="te"] #out{line-height:1.82}
+#out h3{margin:4px 0;font-size:18px;line-height:1.4}
+#out li{margin-bottom:6px;line-height:1.7}
+.meta{margin-top:22px;padding-top:12px;border-top:1px solid #e5e7eb}
+.small{color:var(--muted);font-size:13px;line-height:1.55}
+@media print{
+  body{background:#fff;padding:0;margin:0}
+  .wrap{max-width:100%}
+  .noprint{display:none !important}
+  #out{display:block;border:none;box-shadow:none;padding:0;margin:0;font-size:12pt;font-family:Georgia,'Noto Serif Telugu','Noto Sans Telugu','Nirmala UI','Gautami',serif;line-height:1.75}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card noprint">
+    <div class="card-head">
+      <div class="brand">
+        <img src="/logo.png" alt="Adhikar logo" class="brand-logo" width="38" height="38">
+        <div>
+          <h1 id="title">Adhikar</h1>
+          <p class="sub" id="subtitle">Apna sawaal likho — poora print-ready RTI application ban jaayega.</p>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="lang-en" class="active" aria-pressed="true" onclick="setLang('en')">EN</button>
+        <button type="button" id="lang-hi" aria-pressed="false" onclick="setLang('hi')">HI</button>
+        <button type="button" id="lang-te" aria-pressed="false" onclick="setLang('te')">TE</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label for="name"><span id="lbl-name">Applicant Name</span> <span class="req">*</span></label>
+        <input id="name" placeholder="Enter your full name" required>
+      </div>
+      <div class="field">
+        <label for="city"><span id="lbl-city">City</span> <span class="req">*</span></label>
+        <input id="city" placeholder="e.g., Hyderabad" required>
+      </div>
+      <div class="field full">
+        <label for="uaddr"><span id="lbl-uaddr">Address (house/street)</span> <span class="req">*</span></label>
+        <input id="uaddr" placeholder="House No., Street, Landmark" required>
+      </div>
+      <div class="field">
+        <label for="pincode"><span id="lbl-pincode">Pincode</span> <span class="req">*</span></label>
+        <input id="pincode" placeholder="e.g., 500004" required>
+      </div>
+      <div class="field">
+        <label for="ward" id="lbl-ward">Ward / area (optional)</label>
+        <input id="ward" placeholder="e.g., Ward 12, Khairatabad">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label for="q"><span id="lbl-q">Your RTI Question</span> <span class="req">*</span></label>
+      <div class="chips-row" aria-label="Sample RTI questions">
+        <span class="chips-label" id="chips-label">Try:</span>
+        <button type="button" class="chip" id="chip-0" onclick="fillSample(0)">Road repairs (Ward 12)</button>
+        <button type="button" class="chip" id="chip-1" onclick="fillSample(1)">Ration distribution logs</button>
+        <button type="button" class="chip" id="chip-2" onclick="fillSample(2)">Mid-day meal records</button>
+      </div>
+      <textarea id="q" placeholder="How many roads were repaired in my ward last year and what did they cost?"></textarea>
+    </div>
+    <div class="field">
+      <label for="contact" id="lbl-contact">Phone or Email (optional)</label>
+      <input id="contact" placeholder="Phone or Email (optional)">
+    </div>
+    <button type="button" id="btn" onclick="ask()">Draft my application</button>
+    <p class="privacy-note" id="privacy-note">Not saved on our servers. Your question is sent to the Gemini API only to draft the application; phone/email stays in your browser.</p>
+    <p class="lang-note" id="sec6-note">Language note (Section 6(1), RTI Act, 2005): Applications may be filed in English, Hindi, or the official language of the area — Telugu is valid for Telangana state and local public authorities (such as GHMC).</p>
+    <div id="clarify" class="banner warn"></div>
+    <div id="err" class="banner err"></div>
+  </div>
+  <div id="out">
+    <p style="margin-top:0;"><b>To,</b></p>
+    <h3 id="to"></h3>
+    <p id="addr" style="margin-top:4px;"></p>
+    <p><b>Subject:</b> <span id="subj"></span></p>
+    <p>Sir/Madam,</p>
+    <p>I am a citizen of India and request the following information under Section 6(1) of the Right to Information Act, 2005:</p>
+    <p><b>Information sought:</b></p>
+    <ul id="items"></ul>
+    <p><b>Period:</b> <span id="period"></span></p>
+    <p>The prescribed application fee is enclosed / attached as per rules (exempt if BPL under Section 7(5) proviso).</p>
+    <div style="margin-top:24px;">
+      <p style="margin:4px 0;"><b>Applicant Name:</b> <span id="aname"></span></p>
+      <p style="margin:4px 0;"><b>Address:</b> <span id="aaddr"></span></p>
+      <p id="addr-note" class="small noprint" style="display:none;color:#9a6700;margin:4px 0;">Tip: Enter your postal address above (or fill it in before mailing) so the PIO can send the reply.</p>
+      <p id="acontact-row" style="margin:4px 0;display:none;"><b>Phone / Email:</b> <span id="acontact"></span></p>
+      <p style="margin:4px 0;"><b>Date:</b> <span id="adate"></span></p>
+      <p style="margin:20px 0 4px 0;"><b>Signature:</b> ________________________</p>
+    </div>
+    <div class="meta">
+      <p class="small noprint" id="cite" style="margin:4px 0;"></p>
+      <p class="small" style="margin:4px 0;">Reply due within <span id="rp"></span> (Section 7(1), RTI Act 2005). Fee as prescribed by the rules.</p>
+      <p class="small noprint" id="out-sec6-note" style="margin:6px 0 0 0;color:#274463;">Language note (Section 6(1), RTI Act, 2005): Telugu is valid for Telangana state and local authorities (such as GHMC).</p>
+      <div id="urg" class="urg-badge"></div>
+    </div>
+    <div class="btn-row noprint">
+      <button type="button" id="printBtn" class="btn-sec" onclick="printApplication()">Print / Save PDF</button>
+      <button type="button" id="downloadBtn" onclick="downloadApplication()">Download Copy (.html)</button>
+    </div>
+    <p id="print-hint" class="small noprint" style="display:none;color:#57606a;margin:10px 0 0 0;"></p>
+  </div>
+</div>
+<script>
+const I18N={
+  en:{
+    title:'Adhikar',
+    subtitle:'Apna sawaal likho — poora print-ready RTI application ban jaayega.',
+    lblName:'Applicant Name',
+    phName:'Enter your full name',
+    lblCity:'City',
+    phCity:'e.g., Hyderabad',
+    lblAddr:'Address (house/street)',
+    phAddr:'House No., Street, Landmark',
+    lblPin:'Pincode',
+    phPin:'e.g., 500004',
+    lblWard:'Ward / area (optional)',
+    phWard:'e.g., Ward 12, Khairatabad',
+    lblQ:'Your RTI Question',
+    phQ:'How many roads were repaired in my ward last year and what did they cost?',
+    lblContact:'Phone or Email (optional)',
+    phContact:'Phone or Email (optional)',
+    chipsLabel:'Try:',
+    samples:[
+      {label:'Road repairs (Ward 12)',q:'How many roads were repaired in Ward 12 last year and what was the total cost?'},
+      {label:'Ration distribution logs',q:'Provide the monthly ration shop (PDS) grain distribution logs and stock register for the last 6 months in my area.'},
+      {label:'Mid-day meal records',q:'Provide the government school mid-day meal attendance, menu, and expenditure records for the last financial year.'}
+    ],
+    btnDraft:'Draft my application',
+    btnDrafting:'Drafting...',
+    privacy:'Not saved on our servers. Your question is sent to the Gemini API only to draft the application; phone/email stays in your browser.',
+    sec6Note:'Language note (Section 6(1), RTI Act, 2005): Applications may be filed in English, Hindi, or the official language of the area — Telugu is valid for Telangana state and local public authorities (such as GHMC).',
+    outSec6Note:'Language note (Section 6(1), RTI Act, 2005): Telugu is valid for Telangana state and local authorities (such as GHMC).',
+    missingPrefix:'Please fill in the required fields: ',
+    missingQ:'Please enter your question first.',
+    defaultClarify:'Please clarify which department and record you need.',
+    btnPrint:'Print / Save PDF',
+    btnDownload:'Download Copy (.html)',
+    printHint:'If the preview frame blocks the print dialog, click "Download Copy (.html)" and open the file in your browser to print or save as PDF.',
+    errorPrefix:'Error: ',
+    reqFailed:'Request failed'
+  },
+  hi:{
+    title:'अधिकार (Adhikar)',
+    subtitle:'अपना सवाल लिखें — प्रिंट के लिए तैयार RTI आवेदन तुरंत बन जाएगा।',
+    lblName:'आवेदक का नाम',
+    phName:'अपना पूरा नाम लिखें',
+    lblCity:'शहर',
+    phCity:'जैसे, हैदराबाद',
+    lblAddr:'पता (मकान नं./गली)',
+    phAddr:'मकान नं., गली, लैंडमार्क',
+    lblPin:'पिनकोड',
+    phPin:'जैसे, 500004',
+    lblWard:'वार्ड / क्षेत्र (वैकल्पिक)',
+    phWard:'जैसे, वार्ड 12, खैराताबाद',
+    lblQ:'आपका RTI सवाल',
+    phQ:'पिछले साल मेरे वार्ड में कितनी सड़कों की मरम्मत हुई और कुल कितना खर्च आया?',
+    lblContact:'फ़ोन या ईमेल (वैकल्पिक)',
+    phContact:'फ़ोन या ईमेल (वैकल्पिक)',
+    chipsLabel:'उदाहरण:',
+    samples:[
+      {label:'सड़क मरम्मत (वार्ड 12)',q:'पिछले साल वार्ड 12 में कितनी सड़कों की मरम्मत हुई और कुल कितना खर्च आया?'},
+      {label:'राशन वितरण रिकॉर्ड',q:'पिछले 6 महीनों के लिए मेरे क्षेत्र की राशन दुकान (पीडीएस) के अनाज वितरण और स्टॉक रजिस्टर की प्रति दें।'},
+      {label:'मिड-डे मील रिकॉर्ड',q:'पिछले वित्तीय वर्ष के लिए सरकारी स्कूल के मिड-डे मील की उपस्थिति, मेन्यू और खर्च का विवरण दें।'}
+    ],
+    btnDraft:'मेरा आवेदन तैयार करें',
+    btnDrafting:'तैयार हो रहा है...',
+    privacy:'हमारे सर्वर पर सेव नहीं किया जाता। आवेदन तैयार करने के लिए आपका सवाल Gemini API को भेजा जाता है; फ़ोन/ईमेल आपके ब्राउज़र में ही रहता है।',
+    sec6Note:'भाषा नोट (धारा 6(1), RTI अधिनियम, 2005): आवेदन अंग्रेज़ी, हिंदी या क्षेत्र की आधिकारिक भाषा में दिया जा सकता है — तेलंगाना राज्य और स्थानीय निकायों (जैसे GHMC) के लिए तेलुगु मान्य है।',
+    outSec6Note:'भाषा नोट (धारा 6(1), RTI अधिनियम, 2005): तेलंगाना राज्य और स्थानीय निकायों (जैसे GHMC) के लिए तेलुगु मान्य है।',
+    missingPrefix:'कृपया आवश्यक फ़ील्ड भरें: ',
+    missingQ:'कृपया पहले अपना सवाल लिखें।',
+    defaultClarify:'कृपया स्पष्ट करें कि आपको किस विभाग और किस रिकॉर्ड की जानकारी चाहिए।',
+    btnPrint:'प्रिंट / PDF सेव करें',
+    btnDownload:'कॉपी डाउनलोड करें (.html)',
+    printHint:'यदि प्रीव्यू फ़्रेम प्रिंट डायलॉग रोकता है, तो "कॉपी डाउनलोड करें (.html)" पर क्लिक करें और फ़ाइल ब्राउज़र में खोलकर प्रिंट या PDF सेव करें।',
+    errorPrefix:'त्रुटि: ',
+    reqFailed:'अनुरोध विफल रहा'
+  },
+  te:{
+    title:'అధికార్ (Adhikar)',
+    subtitle:'మీ ప్రశ్నను రాయండి — ప్రింట్‌కు సిద్ధమైన RTI దరఖాస్తు వెంటనే రూపొందుతుంది.',
+    lblName:'దరఖాస్తుదారుడి పేరు',
+    phName:'మీ పూర్తి పేరు నమోదు చేయండి',
+    lblCity:'నగరం',
+    phCity:'ఉదా., హైదరాబాద్',
+    lblAddr:'చిరునామా (ఇంటి నం./వీధి)',
+    phAddr:'ఇంటి నం., వీధి, ల్యాండ్‌మార్క్',
+    lblPin:'పిన్‌కోడ్',
+    phPin:'ఉదా., 500004',
+    lblWard:'వార్డ్ / ప్రాంతం (ఐచ్ఛికం)',
+    phWard:'ఉదా., వార్డ్ 12, ఖైరతాబాద్',
+    lblQ:'మీ RTI ప్రశ్న',
+    phQ:'తెలుగులో లేదా ఇంగ్లీష్ అక్షరాలలో (ఉదా: ma ward lo enni roddulu repair chesaru?) రాయండి...',
+    lblContact:'ఫోన్ లేదా ఇమెయిల్ (ఐచ్ఛికం)',
+    phContact:'ఫోన్ లేదా ఇమెయిల్ (ఐచ్ఛికం)',
+    chipsLabel:'ఉదాహరణలు:',
+    samples:[
+      {label:'GHMC రోడ్ల మరమ్మతులు (వార్డ్ 12)',q:'గత సంవత్సరం వార్డ్ 12 లో ఎన్ని GHMC రోడ్ల మరమ్మతులు జరిగాయి మరియు మొత్తం ఎంత ఖర్చు అయింది?'},
+      {label:'రేషన్ పంపిణీ రికార్డులు',q:'గత 6 నెలలకు మా ప్రాంతంలోని రేషన్ షాప్ (PDS) ధాన్యం పంపిణీ మరియు స్టాక్ రిజిస్టర్ వివరాలు ఇవ్వండి.'},
+      {label:'పాఠశాల రికార్డులు',q:'గత ఆర్థిక సంవత్సరానికి ప్రభుత్వ పాఠశాల మధ్యాహ్న భోజన హాజరు, మెనూ మరియు ఖర్చుల రికార్డులను అందించండి.'}
+    ],
+    btnDraft:'నా దరఖాస్తును రూపొందించండి',
+    btnDrafting:'రూపొందుతోంది...',
+    privacy:'మా సర్వర్లలో సేవ్ చేయబడదు. దరఖాస్తు రూపొందించడానికి మీ ప్రశ్న Gemini API కి పంపబడుతుంది; ఫోన్/ఇమెయిల్ మీ బ్రౌజర్‌లోనే ఉంటుంది.',
+    sec6Note:'భాషా గమనిక (సెక్షన్ 6(1), RTI చట్టం, 2005): దరఖాస్తును ఇంగ్లీష్, హిందీ లేదా ఆ ప్రాంతపు అధికారిక భాషలో దాఖలు చేయవచ్చు — తెలంగాణ రాష్ట్ర మరియు స్థానిక సంస్థలకు (GHMC వంటివి) తెలుగు చెల్లుబాటు అవుతుంది.',
+    outSec6Note:'భాషా గమనిక (సెక్షన్ 6(1), RTI చట్టం, 2005): తెలంగాణ రాష్ట్ర మరియు స్థానిక సంస్థలకు (GHMC వంటివి) తెలుగు చెల్లుబాటు అవుతుంది.',
+    missingPrefix:'దయచేసి తప్పనిసరి ఫీల్డ్‌లను పూరించండి: ',
+    missingQ:'దయచేసి ముందుగా మీ ప్రశ్నను నమోదు చేయండి.',
+    defaultClarify:'దయచేసి మీకు ఏ శాఖ మరియు ఏ రికార్డు సమాచారం కావాలో స్పష్టం చేయండి.',
+    btnPrint:'ప్రింట్ / PDF సేవ్ చేయండి',
+    btnDownload:'కాపీ డౌన్‌లోడ్ చేయండి (.html)',
+    printHint:'ప్రివ్యూ ఫ్రేమ్ ప్రింట్ డైలాగ్‌ను అడ్డుకుంటే, "కాపీ డౌన్‌లోడ్ చేయండి (.html)" పై క్లిక్ చేసి ఫైల్‌ను బ్రౌజర్‌లో తెరిచి ప్రింట్ లేదా PDF గా సేవ్ చేయండి.',
+    errorPrefix:'లోపం: ',
+    reqFailed:'అభ్యర్థన విఫలమైంది'
+  }
+};
+
+let currentLang='en';
+
+function setLang(lang){
+  if(!I18N[lang])return;
+  currentLang=lang;
+  const t=I18N[lang];
+  document.documentElement.lang=lang;
+  ['en','hi','te'].forEach(code=>{
+    const el=document.getElementById('lang-'+code);
+    if(!el)return;
+    el.classList.toggle('active',lang===code);
+    el.setAttribute('aria-pressed',String(lang===code));
+  });
+  document.getElementById('title').textContent=t.title;
+  document.getElementById('subtitle').textContent=t.subtitle;
+  document.getElementById('lbl-name').textContent=t.lblName;
+  document.getElementById('name').placeholder=t.phName;
+  document.getElementById('lbl-city').textContent=t.lblCity;
+  document.getElementById('city').placeholder=t.phCity;
+  document.getElementById('lbl-uaddr').textContent=t.lblAddr;
+  document.getElementById('uaddr').placeholder=t.phAddr;
+  document.getElementById('lbl-pincode').textContent=t.lblPin;
+  document.getElementById('pincode').placeholder=t.phPin;
+  document.getElementById('lbl-ward').textContent=t.lblWard;
+  document.getElementById('ward').placeholder=t.phWard;
+  document.getElementById('lbl-q').textContent=t.lblQ;
+  document.getElementById('q').placeholder=t.phQ;
+  document.getElementById('lbl-contact').textContent=t.lblContact;
+  document.getElementById('contact').placeholder=t.phContact;
+  document.getElementById('chips-label').textContent=t.chipsLabel;
+  t.samples.forEach((s,i)=>{
+    const el=document.getElementById('chip-'+i);
+    if(el)el.textContent=s.label;
+  });
+  const btn=document.getElementById('btn');
+  btn.textContent=btn.disabled?t.btnDrafting:t.btnDraft;
+  document.getElementById('privacy-note').textContent=t.privacy;
+  document.getElementById('sec6-note').textContent=t.sec6Note;
+  document.getElementById('out-sec6-note').textContent=t.outSec6Note;
+  document.getElementById('printBtn').textContent=t.btnPrint;
+  document.getElementById('downloadBtn').textContent=t.btnDownload;
+  const hint=document.getElementById('print-hint');
+  if(hint.style.display==='block')hint.textContent=t.printHint;
+}
+
+function fillSample(idx){
+  const item=I18N[currentLang].samples[idx];
+  if(!item)return;
+  const qEl=document.getElementById('q');
+  qEl.value=item.q;
+  qEl.focus();
+  document.getElementById('clarify').style.display='none';
+  document.getElementById('err').style.display='none';
+}
+
+async function ask(){
+  const t=I18N[currentLang];
+  const btn=document.getElementById('btn');
+  const cl=document.getElementById('clarify');
+  const errBox=document.getElementById('err');
+  const out=document.getElementById('out');
+  const nameEl=document.getElementById('name');
+  const addrEl=document.getElementById('uaddr');
+  const cityEl=document.getElementById('city');
+  const pinEl=document.getElementById('pincode');
+  const wardEl=document.getElementById('ward');
+  const qEl=document.getElementById('q');
+  const applicant_name=nameEl.value.trim();
+  const address=addrEl.value.trim();
+  const city=cityEl.value.trim();
+  const pincode=pinEl.value.trim();
+  const ward=wardEl.value.trim();
+  const applicant_contact=document.getElementById('contact').value.trim();
+  const q=qEl.value.trim();
+  cl.style.display='none';
+  errBox.style.display='none';
+  const missing=[];
+  let firstMissing=null;
+  const checkReq=(val,label,el)=>{if(!val){missing.push(label);if(!firstMissing)firstMissing=el;}};
+  checkReq(applicant_name,t.lblName,nameEl);
+  checkReq(address,t.lblAddr,addrEl);
+  checkReq(city,t.lblCity,cityEl);
+  checkReq(pincode,t.lblPin,pinEl);
+  if(missing.length){
+    out.style.display='none';
+    cl.textContent=t.missingPrefix+missing.join(', ')+'.';
+    cl.style.display='block';
+    if(firstMissing)firstMissing.focus();
+    return;
+  }
+  if(!q){
+    out.style.display='none';
+    cl.textContent=t.missingQ;
+    cl.style.display='block';
+    qEl.focus();
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent=t.btnDrafting;
+  try{
+    const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,applicant_name,address,city,pincode,ward,language:currentLang})});
+    const raw=await r.text();
+    let res={};
+    try{res=JSON.parse(raw);}catch(_){}
+    if(!r.ok && !res.clarification){
+      throw new Error(res.error||res.detail||raw||('HTTP '+r.status));
+    }
+    if(!res.draft){
+      out.style.display='none';
+      cl.textContent=res.clarification||t.defaultClarify;
+      cl.style.display='block';
+      return;
+    }
+    const d=res.draft;
+    document.getElementById('to').textContent=d.to;
+    document.getElementById('addr').textContent=d.pio_address;
+    document.getElementById('subj').textContent=d.subject;
+    document.getElementById('period').textContent=d.period;
+    document.getElementById('aname').textContent=d.applicant_name;
+    document.getElementById('aaddr').textContent=d.applicant_address;
+    document.getElementById('addr-note').style.display=address?'none':'block';
+    const cRow=document.getElementById('acontact-row');
+    if(applicant_contact){document.getElementById('acontact').textContent=applicant_contact;cRow.style.display='block';}else{cRow.style.display='none';}
+    document.getElementById('adate').textContent=new Date().toLocaleDateString('en-IN');
+    document.getElementById('cite').textContent='Citation: Section '+d.citation.section+' - quoted from the RTI Act text';
+    document.getElementById('rp').textContent=d.reply_period||'thirty days';
+    const urg=document.getElementById('urg');
+    if(d.urgent_period){urg.textContent='URGENT (Life or Liberty): '+d.urgent_period+' — Section 7(1) proviso, RTI Act 2005.';urg.style.display='block';}else{urg.style.display='none';}
+    const ul=document.getElementById('items'); ul.innerHTML='';
+    (d.information_sought||'').split('; ').filter(Boolean).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+    out.style.display='block';
+  }catch(err){
+    out.style.display='none';
+    errBox.textContent=t.errorPrefix+(err&&err.message?err.message:t.reqFailed);
+    errBox.style.display='block';
+  }finally{
+    btn.disabled=false;
+    btn.textContent=I18N[currentLang].btnDraft;
+  }
+}
+
+function printApplication(){
+  const hint=document.getElementById('print-hint');
+  hint.style.display='none';
+  let blocked=false;
+  try{
+    window.print();
+  }catch(_){
+    blocked=true;
+  }
+  if(blocked || window.self !== window.top){
+    hint.textContent=I18N[currentLang].printHint;
+    hint.style.display='block';
+  }
+}
+
+function downloadApplication(){
+  const out=document.getElementById('out');
+  const clone=out.cloneNode(true);
+  clone.querySelectorAll('.noprint').forEach(el=>el.remove());
+  const html='<!doctype html><html lang="'+currentLang+'"><head><meta charset="utf-8">'
+    +'<title>RTI Application - Adhikar</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet">'
+    +'<style>body{font-family:Georgia,\'Noto Serif Telugu\',\'Noto Sans Telugu\',\'Nirmala UI\',\'Gautami\',serif;color:#1b1f23;max-width:760px;margin:32px auto;padding:0 20px;line-height:1.75;font-size:12pt}'
+    +'h3{margin:4px 0;font-size:16pt;line-height:1.4}li{margin-bottom:6px;line-height:1.7}.meta{margin-top:22px;padding-top:12px;border-top:1px solid #e5e7eb}'
+    +'.small{color:#57606a;font-size:10pt;line-height:1.55}.urg-badge{margin-top:10px;padding:10px 12px;border-radius:6px;background:#ffebe9;border:1px solid #cf222e;color:#82071e;font-weight:600}'
+    +'@media print{body{margin:0;padding:0;max-width:100%}}</style></head><body>'
+    +clone.innerHTML
+    +'</body></html>';
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const stamp=new Date().toISOString().slice(0,10);
+  a.href=url;
+  a.download='RTI_Application_'+stamp+'.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+</script>
+</body>
+</html>

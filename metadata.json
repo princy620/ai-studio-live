@@ -1,0 +1,5 @@
+{
+  "name": "Adhikar — RTI Filing Assistant",
+  "description": "Converts a plain-language question into a print-ready Right to Information (RTI) application stating the statutory 30-day reply deadline.",
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

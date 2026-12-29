@@ -1,0 +1,62 @@
+[
+    {
+        "authority": "Greater Hyderabad Municipal Corporation",
+        "level": "urban local body",
+        "pio_designation": "Public Information Officer",
+        "address": "GHMC Headquarters, Tank Bund Road, Hyderabad, Telangana 500063"
+    },
+    {
+        "authority": "District Collectorate, Hyderabad",
+        "level": "district",
+        "pio_designation": "Public Information Officer",
+        "address": "6-2-10, Lakdikapul, Hyderabad, Telangana 500004"
+    },
+    {
+        "authority": "Hyderabad Metropolitan Water Supply and Sewerage Board",
+        "level": "state agency",
+        "pio_designation": "Public Information Officer",
+        "address": "Administrative Office Building, Jalamandali, Khairatabad, Hyderabad, Telangana 500004"
+    },
+    {
+        "authority": "Telangana State Southern Power Distribution Company",
+        "level": "state agency",
+        "pio_designation": "Public Information Officer",
+        "address": "Corporate Office, H.No. 6-1-50, Mint Compound, Hyderabad, Telangana 500063"
+    },
+    {
+        "authority": "Commissioner of Police, Hyderabad",
+        "level": "police",
+        "pio_designation": "Public Information Officer",
+        "address": "Integrated Command and Control Centre (ICCC), Road No. 12, Banjara Hills, Hyderabad, Telangana 500034"
+    },
+    {
+        "authority": "Directorate of School Education, Telangana",
+        "level": "state department",
+        "pio_designation": "Public Information Officer",
+        "address": "B-Block, Beside Telephone Bhavan, Saifabad, Khairatabad, Hyderabad, Telangana 500004"
+    },
+    {
+        "authority": "District Medical and Health Office, Hyderabad",
+        "level": "district",
+        "pio_designation": "Public Information Officer",
+        "address": "4th Floor, GHMC Building, Patny Centre, Secunderabad, Hyderabad, Telangana 500003"
+    },
+    {
+        "authority": "Civil Supplies Department, Hyderabad",
+        "level": "state department",
+        "pio_designation": "Public Information Officer",
+        "address": "Civil Supplies Bhavan, Erramanzil, Somajiguda, Hyderabad, Telangana 500082"
+    },
+    {
+        "authority": "Panchayat Raj and Rural Development, Telangana",
+        "level": "state department",
+        "pio_designation": "Public Information Officer",
+        "address": "Door No. 6-3-607, 3rd Floor, Anand Nagar Colony, Khairatabad, Hyderabad, Telangana 500004"
+    },
+    {
+        "authority": "Income Tax Department, Telangana",
+        "level": "central",
+        "pio_designation": "Public Information Officer",
+        "address": "Income Tax Towers, A.C. Guards, Masab Tank, Hyderabad, Telangana 500004"
+    }
+]
